@@ -10,6 +10,8 @@ import {
   parseDf,
   parseIoreg,
   parseNetstat,
+  parseNetstatE,
+  windowsVolume,
   parseProcDiskstats,
   parseProcMeminfo,
   parseProcNetDev,
@@ -235,6 +237,55 @@ test('parseNetstat：空输入返回空表', () => {
   const net = parseNetstat('')
   assert.deepEqual(net.ifaces, [])
   assert.equal(net.primary, null)
+})
+
+// ── 3b. Windows netstat -e（云/桌面 Windows 宿主） ────────────────────────
+const NETSTAT_E_EN = `Interface Statistics
+
+                           Received            Sent
+
+Bytes                    123456789         987654321
+Unicast packets               1234               5678
+Non-unicast packets            123                456
+Discards                       0                  0
+Errors                         0                  0
+Unknown protocols              0
+`
+const NETSTAT_E_ZH = `接口统计
+
+                       接收                发送
+
+字节                   123456789         987654321
+单播数据包                 1234               5678
+`
+
+test('parseNetstatE：英文/中文输出都取 Bytes 行', () => {
+  assert.deepEqual(parseNetstatE(NETSTAT_E_EN), { rxTotalBytes: 123456789, txTotalBytes: 987654321 })
+  assert.deepEqual(parseNetstatE(NETSTAT_E_ZH), { rxTotalBytes: 123456789, txTotalBytes: 987654321 })
+})
+
+test('parseNetstatE：没有 Bytes 行时退化为首个「标签 + 两个整数」', () => {
+  const text = 'Some header\n\nFoo    111    222\nBar    333    444\n'
+  assert.deepEqual(parseNetstatE(text), { rxTotalBytes: 111, txTotalBytes: 222 })
+  assert.equal(parseNetstatE(''), null)
+  assert.equal(parseNetstatE('只有中文说明，没有数字'), null)
+})
+
+test('windowsVolume：优先 DSH_HOME 盘符，回退系统盘', () => {
+  const saved = process.env.DSH_HOME
+  const savedDrive = process.env.SystemDrive
+  try {
+    process.env.DSH_HOME = 'D:\\dsh\\home'
+    assert.deepEqual(windowsVolume(), { drive: 'D:', path: 'D:\\' })
+    delete process.env.DSH_HOME
+    process.env.SystemDrive = 'E:'
+    assert.equal(windowsVolume().drive, 'E:')
+  } finally {
+    if (saved === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = saved
+    if (savedDrive === undefined) delete process.env.SystemDrive
+    else process.env.SystemDrive = savedDrive
+  }
 })
 
 // ── 4. df ─────────────────────────────────────────────────────────────────

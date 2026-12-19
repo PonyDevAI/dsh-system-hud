@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0 — 2026-12-19
+
+### 新增：Windows 宿主支持
+
+之前 `PLATFORM` 只认 darwin / linux，Windows 落到 `other`：CPU 有值（`os.cpus()` 差分跨平台），但内存、磁盘、网络、IO 全部为 `null`，面板显示 `—`。
+
+- 新增 `windows` 平台，宿主在 Windows 上时：
+  - **内存**：`os.totalmem()` / `os.freemem()`（无 cache 细分的免特权口径，`cacheBytes` 为 null）；
+  - **磁盘**：`fs.statfs`（libuv 走 `GetDiskFreeSpace`，零子进程）；采样盘符优先 `DSH_HOME` 所在盘，回退用户目录盘、系统盘；`scope="volume"`；
+  - **网络**：`netstat -e` 累计收发字节（英文/中文系统输出都能解析），`iface` 为 null（该系统只给所有接口合计）；
+  - **CPU / 每核**：沿用 `os.cpus()` 差分；`load` 在 Windows 置 null（`os.loadavg()` 恒为 0，不显示假数据）；
+  - **温度**：`unsupported`（Win32 需管理员 + WMI，不做免特权猜测）；**Top 进程**：不给（`Get-Process` 只有累计 CPU 时间，无法换算百分比）。
+- 面板：平台标签显示 `Windows`，磁盘显示盘符徽标（如 `C:`）。
+- `diagnostics` 增加 `windows` 段（盘符、`statfs`、`netstat -e` 原始输出），便于远程确认真实数据。
+- 冒烟新增 3 条（`netstat -e` 中英文输出、退化解析、盘符推导）：44/44。
+
+> Windows 分支的解析逻辑有离线夹具覆盖，但尚未在真实 Windows 上跑过宿主；如显示异常可用设置页「诊断」复制数据反馈。
+
 ## 0.2.2 — 2026-10-26
 
 ### 调整（设置页头部）

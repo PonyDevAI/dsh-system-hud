@@ -17,7 +17,7 @@
 | `config` | `{}` | 见 §4 配置 |
 | `save-config` | 部分配置对象（深合并） | 合并后的完整配置 |
 | `refresh` | `{}` | 强制重采后的 `snapshot` 值 |
-| `diagnostics` | `{}` | 容器/云手机诊断：`/proc/self/cgroup`、cgroup v1/v2 原始值、meminfo、thermal zones、网卡名（只读，无凭据） |
+| `diagnostics` | `{}` | 平台诊断：容器/云手机（`/proc/self/cgroup`、cgroup v1/v2、meminfo、thermal zones、网卡名）或 Windows（`windows.statfs` / `netstat -e` 原始输出、盘符） |
 
 ## 3. 快照（snapshot）
 
@@ -28,7 +28,7 @@
   "intervalMs": 1000,                // 快层周期
   "host": {
     "name": "Example Mac",           // 仅用于本机展示；远端访问时不外泄主机名（见 §6）
-    "platform": "darwin",            // darwin | linux | other
+    "platform": "darwin",            // darwin | linux | windows | other
     "chip": "Apple M2 Pro",          // 可选，取不到为 null
     "cores": 10,
     "hostCores": 128,                // 宿主原始核数（容器里 cores 是 cgroup 配额核数）

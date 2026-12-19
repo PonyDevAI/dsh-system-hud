@@ -52,15 +52,16 @@ dsh plugin --profile web add link:/path/to/dsh-system-hud
 
 ## 功能特性
 
-| 指标 | macOS | Linux | 数据来源 |
-|---|---|---|---|
-| CPU 使用率 / 每核 / 负载 | ✅ | ✅ | 进程内差分，`os.loadavg()` |
-| 内存 已用/总量/交换 | ✅ | ✅ | `vm_stat` + `sysctl` / `/proc/meminfo` |
-| 磁盘 已用/总量 | ✅ | ✅ | `df -k`（APFS 用 used+free 反算） |
-| 磁盘 I/O 读写 | ✅ | ✅ | `ioreg` 累计差分 / `/proc/diskstats` |
-| 网络 ↑↓ | ✅ | ✅ | `netstat -ibn` 累计差分 / `/proc/net/dev` |
-| 温度 | ❌ 需可选 helper | ✅ | `/sys/class/thermal` |
-| Top 进程 | ✅（`ps`） | ✅（`ps`） | 取不到时自动隐藏 |
+| 指标 | macOS | Linux | Windows | 数据来源 |
+|---|---|---|---|---|
+| CPU 使用率 / 每核 | ✅ | ✅ | ✅ | 进程内 `os.cpus()` 差分 |
+| 负载 | ✅ | ✅ | ❌ 隐藏 | `os.loadavg()`（Windows 恒为 0，不显示假数据） |
+| 内存 已用/总量 | ✅ | ✅（cgroup 口径） | ✅ | `vm_stat`+`sysctl` / `/proc/meminfo` / `os.totalmem()` |
+| 磁盘 已用/总量 | ✅ | ✅（宿主分区） | ✅（盘符） | `df -k` / `fs.statfs` |
+| 磁盘 I/O 读写 | ✅ | ✅ | ❌ | `ioreg` / `/proc/diskstats` 累计差分 |
+| 网络 ↑↓ | ✅ | ✅ | ✅（全接口合计） | `netstat -ibn` / `/proc/net/dev` / `netstat -e` |
+| 温度 | ❌ 需可选 helper | ✅ | ❌ | `/sys/class/thermal` |
+| Top 进程 | ✅ | ❌ | ❌ | `ps`（仅 darwin；其它平台不给假百分比，块自动隐藏） |
 
 采样开销：快层（CPU + 网络）实测约 6ms/轮 ≈ 0.6% 单核；内存/磁盘/IO/温度 5s 一次；Top 进程 30s 一次。页面不可见或无位置启用时停止采样。
 
@@ -69,7 +70,8 @@ dsh plugin --profile web add link:/path/to/dsh-system-hud
 - macOS 26 没有免特权温度源：`temperature.available=false`，按设置策略渲染（默认隐藏，绝不填 0）；Linux 读 `/sys/class/thermal`。
 - `sidebar.footer.action` 是 nowrap 横向单行、宽 256px，被「模型额度」卡片占满，所以展开态用 `shell.overlay` 浮层卡锚定在 footer 行上方；折叠态才用 footer 图标。
 - 右栏「系统」tab 只在有可见会话时可打开；无会话时点击退化为浮层大卡。
-- Top 进程依赖 `ps`，宿主侧可用但未在真实宿主内验证；取不到时该块自动隐藏。
+- Top 进程只在 macOS 提供；Linux `ps` 字段与 Windows `Get-Process`（只有累计 CPU 时间）都无法给出可靠百分比，块自动隐藏。
+- Windows 分支已用离线夹具覆盖解析逻辑，但尚未在真实 Windows 宿主上验证；异常时用设置页「诊断」复制数据反馈。
 
 ## 检查更新
 
