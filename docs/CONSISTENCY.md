@@ -12,7 +12,7 @@
 | package.json scripts | `check` / `smoke` / `check-i18n` / `release-notes` / `test-ui` | 同 | 🔧 |
 | CI | `node --check lib/*.js` + smoke + i18n + `npm pack --dry-run` | 同，另加 privacy 门禁（release 再加 shots） | 🔧 |
 | 发布 | `v*` tag + OIDC Trusted Publishing + `--provenance` + CHANGELOG 抽正文 + GitHub Release | 原为 `NPM_TOKEN`，已改 | 🔧 |
-| engines | `dsh >=0.2.0-rc.2 <0.3.0`（+ node >=22.5） | 同 | ✅ |
+| engines | `dsh >=0.2.0-rc.2 <0.4.0-0`（+ node >=22.5） | 同 | ✅ |
 | Host 注册 | `export function apply(ctx, rawConfig)` + `cordis.patch.yml insert` | 同 | ✅ |
 | Host 路由 | `webServer.register({kind:'prefix'})` + `connection.admit`，未认证 401 | 同 | ✅ |
 | 响应协议 | `{ok:true,value}` / `{ok:false,error:{code,message}}`，业务错误 HTTP 200 | 同 | ✅ |
