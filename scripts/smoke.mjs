@@ -11,6 +11,7 @@ import {
   parseIoreg,
   parseNetstat,
   parseNetstatE,
+  parseWindowsDiskIo,
   windowsVolume,
   parseProcDiskstats,
   parseProcMeminfo,
@@ -155,6 +156,23 @@ let passed = 0
 const failures = []
 
 // ── 1. vm_stat ────────────────────────────────────────────────────────────
+test('parseWindowsDiskIo：CIM 单对象/数组/脏输入', () => {
+  assert.deepEqual(parseWindowsDiskIo('{"DiskReadBytesPersec":123,"DiskWriteBytesPersec":45}'), {
+    readTotalBytes: 123,
+    writeTotalBytes: 45,
+  })
+  assert.deepEqual(parseWindowsDiskIo('[{"DiskReadBytesPersec":"100","DiskWriteBytesPersec":"200"}]'), {
+    readTotalBytes: 100,
+    writeTotalBytes: 200,
+  })
+  assert.deepEqual(parseWindowsDiskIo(''), { readTotalBytes: null, writeTotalBytes: null })
+  assert.deepEqual(parseWindowsDiskIo('not json'), { readTotalBytes: null, writeTotalBytes: null })
+  assert.deepEqual(parseWindowsDiskIo('{"DiskReadBytesPersec":-5}'), {
+    readTotalBytes: null,
+    writeTotalBytes: null,
+  })
+})
+
 test('parseVmStat：页大小与页计数', () => {
   const vm = parseVmStat(VM_STAT)
   assert.equal(vm.pageSizeBytes, 16384)
@@ -464,7 +482,7 @@ test('sanitizeConfig：非法周期/枚举/数字全部回退默认', () => {
     thresholds: { warn: -5, crit: 999, tempC: 'x' },
     regions: { header: 'yes', bottomBar: true },
   })
-  assert.equal(cfg.fastMs, 1000)
+  assert.equal(cfg.fastMs, 3000)
   assert.equal(cfg.slowMs, 5000)
   assert.equal(cfg.topProcMs, 30000)
   assert.equal(cfg.unavailable, 'hide')

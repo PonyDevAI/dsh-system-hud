@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.2 — 2026-12-20
+
+### 修复
+- Windows 下磁盘读写速率恒为 `null`（面板显示「读 — 写 —」）：补上 `Win32_PerfRawData_PerfDisk_PhysicalDisk` 累计计数器采样（PowerShell + CIM，绝对路径、`-NoProfile`），复用与 Linux `/proc/diskstats` 相同的差分逻辑；采样失败只降级为空值 + `disk-io` 警告，不抛错、不阻塞事件循环。
+- 新增 `parseWindowsDiskIo` 冒烟用例（单对象 / 数组 / 空 / 脏数据 / 负值）。
+
+### 变更
+- `fastMs` 默认 1000ms → 3000ms（此前单页面约 1 次/秒的 `snapshot` 请求）；设置里仍可切 1s / 2s / 5s。
+
 ## 0.3.1 — 2026-12-19
 
 ### 修复
