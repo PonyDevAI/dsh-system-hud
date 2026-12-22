@@ -587,6 +587,30 @@ test('快照形状严格对齐契约 §3（首帧全 null，不填 0）', () => 
   }
 })
 
+test('createSampler：慢层口径字段（scope/mount/hostCores）必须透传到快照', async () => {
+  // 回归：tickSlow/getSnapshot 曾用固定字段重建 memory/disk/host，丢掉了容器/宿主口径标注
+  const sampler = createSampler({ fastMs: 1000, slowMs: 1000, topProcMs: 0 })
+  try {
+    sampler.start()
+    const deadline = Date.now() + 8000
+    let snap = sampler.getSnapshot()
+    while (Date.now() < deadline && !(Number.isFinite(snap.memory.totalBytes) && Number.isFinite(snap.disk.totalBytes))) {
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      sampler.touch()
+      snap = sampler.getSnapshot()
+    }
+    assert.ok(Number.isFinite(snap.memory.totalBytes), '内存总量应采样成功')
+    assert.ok(Number.isFinite(snap.disk.totalBytes), '磁盘总量应采样成功')
+    assert.ok(['host', 'container'].includes(snap.memory.scope), 'memory.scope 应透传: ' + snap.memory.scope)
+    assert.ok(['mount', 'volume'].includes(snap.disk.scope), 'disk.scope 应透传: ' + snap.disk.scope)
+    assert.ok(typeof snap.disk.mount === 'string' && snap.disk.mount.length > 0, 'disk.mount 应透传')
+    assert.equal(snap.host.scope, 'host', 'host.scope 应透传')
+    assert.ok(Number.isFinite(snap.host.hostCores) && snap.host.hostCores >= 1, 'host.hostCores 应透传')
+  } finally {
+    sampler.dispose()
+  }
+})
+
 // ── 13. 命令白名单：无 shell、无外部参数 ──────────────────────────────────
 test('COMMANDS：全部是固定绝对路径 argv，无 shell 拼接', () => {
   const ids = Object.keys(COMMANDS)

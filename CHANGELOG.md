@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.4 — 2026-12-22
+
+### 修复
+
+- **口径字段在快照组装时被丢掉**：`lib/sample.js` 的 `tickSlow` 用固定字段重建 memory/disk、`getSnapshot` 用固定字段重建 host，导致 0.2.0 起新增的 `memory.scope / cgroupVersion / hostTotalBytes / limitBytes`、`disk.scope / mount / source`、`host.hostCores / scope` 从未进入快照。面板上的内存「容器」徽标与「宿主 X」对照、磁盘「宿主分区 · 设备 → 挂载点」说明、CPU「宿主 128 核」等在云手机上实际都不会显示。
+  - 改为展开透传（`...mem`、`...disk`），host 补 `hostCores / scope / uptimeScope`；darwin 内存补 `scope: 'host'`。
+  - 新增冒烟回归：启动真实 sampler，断言 `memory.scope`、`disk.scope`、`disk.mount`、`host.scope`、`host.hostCores` 出现在快照里（46/46）。
+- 实机验证（隔离实例，DSH 0.3.0-rc.4 / macOS）：快照返回 `host.hostCores=10, host.scope=host`、`memory.scope=host, hostTotalBytes=34359738368`、`disk.scope=mount, disk.mount=/System/Volumes/Data, disk.source=/dev/disk3s5`。
+
 ## 0.3.3 — 2026-12-20
 
 ### 修复
