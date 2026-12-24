@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "System HUD",
+    "description": "Shows local CPU, memory, disk, network, I/O, and temperature in the conversation header, composer dock, and sidebar. Open the System pane for details; configure it in Settings → System HUD."
+  }
+}

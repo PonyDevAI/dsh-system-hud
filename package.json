@@ -1,6 +1,6 @@
 {
   "name": "@ponydev/dsh-system-hud",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "DSH Web 插件：对话顶栏 / 输入框底部 / 侧栏底部显示本机 CPU、内存、磁盘、网络、I/O、温度，点开右侧「系统」详情",
   "keywords": [
     "dsh",
@@ -28,6 +28,8 @@
   "type": "module",
   "files": [
     "lib",
+    "locale",
+    "icon.svg",
     "docs/*.md",
     "cordis.patch.yml",
     "README.md",
@@ -39,7 +41,9 @@
   ],
   "exports": {
     ".": "./lib/index.js",
-    "./client": "./lib/client.js"
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
   },
   "engines": {
     "dsh": ">=0.2.0-rc.2 <0.4.0-0",

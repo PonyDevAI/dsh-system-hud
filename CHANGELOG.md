@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.5 — 2026-12-24
+
+### 变更
+- 插件管理页显示元数据：新增 `locale/zh.json` / `locale/en.json` 的 `meta.title`、`meta.description` 与 `icon.svg`（36×36），package.json 导出 `./locale/*.json` / `./icon` 并加入 `files`。此前插件页只显示包名，无图标与描述。标题：中文「系统 HUD」/ English「System HUD」。
+
 ## 0.3.4 — 2026-12-22
 
 ### 修复
